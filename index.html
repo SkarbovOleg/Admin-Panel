@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель МобилМаш</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-card: #1c2333;
+            --bg-hover: #2d3748;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --text-muted: #484f58;
+            --border-color: #30363d;
+            --accent: #58a6ff;
+            --accent-hover: #79c0ff;
+            --success: #3fb950;
+            --danger: #f85149;
+            --warning: #d29922;
+            --sidebar-width: 240px;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-primary);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ===== САЙДБАР ===== */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            padding: 20px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .sidebar .logo {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+
+        .sidebar .logo h2 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .sidebar .logo h2 span {
+            color: var(--accent);
+        }
+
+        .sidebar .logo .sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .sidebar .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar .nav-item:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .sidebar .nav-item.active {
+            color: var(--text-primary);
+            background: var(--bg-hover);
+            border-left-color: var(--accent);
+        }
+
+        .sidebar .nav-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .sidebar .nav-item .badge {
+            margin-left: auto;
+            background: var(--accent);
+            color: var(--bg-primary);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 30px;
+        }
+
+        .sidebar .nav-item .badge.danger {
+            background: var(--danger);
+        }
+
+        .sidebar .nav-item .badge.success {
+            background: var(--success);
+        }
+
+        .sidebar-footer {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            padding: 0 20px;
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+        }
+
+        /* ===== ОСНОВНОЙ КОНТЕНТ ===== */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 24px 32px 40px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .page-header .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg-primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            opacity: 0.85;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            opacity: 0.85;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-outline:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .btn-sm {
+            padding: 4px 12px;
+            font-size: 12px;
+        }
+
+        /* ===== СТАТИСТИКА ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .stat-card .stat-label {
+            color: var(--text-secondary);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .stat-card .stat-value.accent {
+            color: var(--accent);
+        }
+        .stat-card .stat-value.success {
+            color: var(--success);
+        }
+        .stat-card .stat-value.danger {
+            color: var(--danger);
+        }
+        .stat-card .stat-value.warning {
+            color: var(--warning);
+        }
+
+        /* ===== ТАБЛИЦЫ ===== */
+        .table-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .table-container .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .table-container .table-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .table-container .table-header .search-box {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .table-container .table-header .search-box input {
+            padding: 6px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+        }
+
+        .table-container .table-header .search-box input:focus {
+            border-color: var(--accent);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th {
+            text-align: left;
+            padding: 12px 16px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+        }
+
+        table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        table tr:hover td {
+            background: var(--bg-hover);
+        }
+
+        table .actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        table .actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+
+        table .actions .edit-btn {
+            color: var(--accent);
+        }
+
+        table .actions .edit-btn:hover {
+            background: rgba(88, 166, 255, 0.15);
+        }
+
+        table .actions .delete-btn {
+            color: var(--danger);
+        }
+
+        table .actions .delete-btn:hover {
+            background: rgba(248, 81, 73, 0.15);
+        }
+
+        .status-badge {
+            padding: 2px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .status-badge.active {
+            background: rgba(63, 185, 80, 0.2);
+            color: var(--success);
+        }
+
+        .status-badge.inactive {
+            background: rgba(248, 81, 73, 0.2);
+            color: var(--danger);
+        }
+
+        .status-badge.pending {
+            background: rgba(210, 153, 34, 0.2);
+            color: var(--warning);
+        }
+
+        /* ===== МОДАЛЬНОЕ ОКНО ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal .modal-header h2 {
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .modal .modal-header .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .modal .modal-header .close-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .modal .form-group {
+            margin-bottom: 16px;
+        }
+
+        .modal .form-group label {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .modal .form-group label .required {
+            color: var(--danger);
+        }
+
+        .modal .form-group input,
+        .modal .form-group select,
+        .modal .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .modal .form-group input:focus,
+        .modal .form-group select:focus,
+        .modal .form-group textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .modal .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .modal .form-group select option {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .modal .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: flex-end;
+        }
+
+        /* ===== ПУСТЫЕ СОСТОЯНИЯ ===== */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .empty-state h4 {
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        /* ===== ТОСТ ===== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 14px 24px;
+            border-radius: 12px;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+            max-width: 400px;
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--danger);
+        }
+
+        .toast .toast-title {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .toast .toast-message {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== ПОДСТРАНИЦЫ ===== */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* ===== АДАПТИВ ===== */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+                padding: 12px 0;
+            }
+
+            .sidebar .logo h2,
+            .sidebar .logo .sub,
+            .sidebar .nav-item span,
+            .sidebar .nav-item .badge,
+            .sidebar-footer {
+                display: none;
+            }
+
+            .sidebar .logo {
+                padding: 0 10px 12px;
+                text-align: center;
+            }
+
+            .sidebar .nav-item {
+                padding: 12px 16px;
+                justify-content: center;
+            }
+
+            .sidebar .nav-item i {
+                font-size: 18px;
+            }
+
+            .main-content {
+                margin-left: 60px;
+                padding: 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .page-header h1 {
+                font-size: 22px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal {
+                padding: 20px;
+            }
+
+            .table-container .table-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            table th,
+            table td {
+                padding: 8px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== САЙДБАР ===== -->
+    <aside class="sidebar">
+        <div class="logo">
+            <h2>Мобил<span>Маш</span></h2>
+            <div class="sub">Админ-панель</div>
+        </div>
+
+        <div class="nav-item active" data-page="dashboard">
+            <i class="fas fa-chart-pie"></i>
+            <span>Дашборд</span>
+        </div>
+        <div class="nav-item" data-page="products">
+            <i class="fas fa-box"></i>
+            <span>Товары</span>
+            <span class="badge" id="productsCount">0</span>
+        </div>
+        <div class="nav-item" data-page="reviews">
+            <i class="fas fa-star"></i>
+            <span>Отзывы</span>
+            <span class="badge" id="reviewsCount">0</span>
+        </div>
+        <div class="nav-item" data-page="events">
+            <i class="fas fa-calendar"></i>
+            <span>События</span>
+            <span class="badge" id="eventsCount">0</span>
+        </div>
+        <div class="nav-item" data-page="settings">
+            <i class="fas fa-cog"></i>
+            <span>Настройки</span>
+        </div>
+
+        <div class="sidebar-footer">
+            <i class="fas fa-database"></i> Данные в localStorage
+        </div>
+    </aside>
+
+    <!-- ===== ОСНОВНОЙ КОНТЕНТ ===== -->
+    <main class="main-content">
+
+        <!-- ===== ДАШБОРД ===== -->
+        <div class="page active" id="page-dashboard">
+            <div class="page-header">
+                <h1>📊 Дашборд</h1>
+                <div class="header-actions">
+                    <button class="btn btn-outline btn-sm" onclick="refreshData()">
+                        <i class="fas fa-sync"></i> Обновить
+                    </button>
+                </div>
+            </div>
+
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-label">Товаров в каталоге</div>
+                    <div class="stat-value accent" id="statProducts">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Отзывов</div>
+                    <div class="stat-value warning" id="statReviews">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Событий</div>
+                    <div class="stat-value success" id="statEvents">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Средний рейтинг</div>
+                    <div class="stat-value" id="statRating">0.0</div>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px; margin-bottom:20px;">
+                <div class="stat-card">
+                    <div class="stat-label">Последний добавленный товар</div>
+                    <div id="lastProduct" style="margin-top:8px; color:var(--text-secondary);">Нет товаров</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Последний отзыв</div>
+                    <div id="lastReview" style="margin-top:8px; color:var(--text-secondary);">Нет отзывов</div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <h3>📦 Последние товары</h3>
+                </div>
+                <div id="recentProductsTable"></div>
+            </div>
+        </div>
+
+        <!-- ===== ТОВАРЫ ===== -->
+        <div class="page" id="page-products">
+            <div class="page-header">
+                <h1>📦 Товары</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="openProductModal()">
+                        <i class="fas fa-plus"></i> Добавить товар
+                    </button>
+                    <button class="btn btn-outline btn-sm" onclick="resetProducts()">
+                        <i class="fas fa-undo"></i> Сбросить
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <h3>Все товары</h3>
+                    <div class="search-box">
+                        <input type="text" id="productSearch" placeholder="Поиск..." oninput="renderProducts()">
+                    </div>
+                </div>
+                <div id="productsTable"></div>
+            </div>
+        </div>
+
+        <!-- ===== ОТЗЫВЫ ===== -->
+        <div class="page" id="page-reviews">
+            <div class="page-header">
+                <h1>⭐ Отзывы</h1>
+                <div class="header-actions">
+                    <button class="btn btn-outline btn-sm" onclick="resetReviews()">
+                        <i class="fas fa-undo"></i> Сбросить
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <h3>Все отзывы</h3>
+                    <div class="search-box">
+                        <input type="text" id="reviewSearch" placeholder="Поиск..." oninput="renderReviews()">
+                    </div>
+                </div>
+                <div id="reviewsTable"></div>
+            </div>
+        </div>
+
+        <!-- ===== СОБЫТИЯ ===== -->
+        <div class="page" id="page-events">
+            <div class="page-header">
+                <h1>📅 События</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="openEventModal()">
+                        <i class="fas fa-plus"></i> Добавить событие
+                    </button>
+                    <button class="btn btn-outline btn-sm" onclick="resetEvents()">
+                        <i class="fas fa-undo"></i> Сбросить
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <h3>Все события</h3>
+                    <div class="search-box">
+                        <input type="text" id="eventSearch" placeholder="Поиск..." oninput="renderEvents()">
+                    </div>
+                </div>
+                <div id="eventsTable"></div>
+            </div>
+        </div>
+
+        <!-- ===== НАСТРОЙКИ ===== -->
+        <div class="page" id="page-settings">
+            <div class="page-header">
+                <h1>⚙️ Настройки</h1>
+            </div>
+
+            <div class="table-container" style="padding:24px;">
+                <h3 style="margin-bottom:16px;">Управление данными</h3>
+                <div style="display:flex; flex-wrap:wrap; gap:12px;">
+                    <button class="btn btn-danger" onclick="clearAllData()">
+                        <i class="fas fa-trash"></i> Очистить все данные
+                    </button>
+                    <button class="btn btn-success" onclick="exportData()">
+                        <i class="fas fa-download"></i> Экспортировать данные (JSON)
+                    </button>
+                    <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">
+                        <i class="fas fa-upload"></i> Импортировать данные (JSON)
+                    </button>
+                    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+                </div>
+
+                <hr style="border-color:var(--border-color); margin:24px 0;">
+
+                <h3 style="margin-bottom:16px;">Синхронизация</h3>
+                <p style="color:var(--text-secondary); font-size:14px; margin-bottom:12px;">
+                    Все данные хранятся в localStorage вашего браузера.
+                    Чтобы подключить админ-панель к основному сайту, убедитесь, что оба сайта используют один и тот же ключ localStorage:
+                    <code style="background:var(--bg-primary); padding:2px 8px; border-radius:4px; color:var(--accent);">mobilmash_*</code>
+                </p>
+                <button class="btn btn-primary" onclick="syncWithMainSite()">
+                    <i class="fas fa-sync"></i> Синхронизировать с основным сайтом
+                </button>
+                <div id="syncStatus" style="margin-top:12px; color:var(--text-secondary); font-size:14px;"></div>
+
+                <hr style="border-color:var(--border-color); margin:24px 0;">
+
+                <h3 style="margin-bottom:16px;">Информация о системе</h3>
+                <div style="color:var(--text-secondary); font-size:14px; line-height:1.8;">
+                    <div><strong>Хранилище:</strong> localStorage</div>
+                    <div><strong>Ключи:</strong> mobilmash_products, mobilmash_reviews, mobilmash_events</div>
+                    <div><strong>Всего товаров:</strong> <span id="infoProducts">0</span></div>
+                    <div><strong>Всего отзывов:</strong> <span id="infoReviews">0</span></div>
+                    <div><strong>Всего событий:</strong> <span id="infoEvents">0</span></div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ===== МОДАЛКА ТОВАРА ===== -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="productModalTitle">Добавить товар</h2>
+                <button class="close-btn" onclick="closeModal('productModal')">&times;</button>
+            </div>
+            <form id="productForm" onsubmit="saveProduct(event)">
+                <input type="hidden" id="editProductId">
+                <div class="form-group">
+                    <label>Название <span class="required">*</span></label>
+                    <input type="text" id="pName" required>
+                </div>
+                <div class="form-group">
+                    <label>Категория <span class="required">*</span></label>
+                    <select id="pCategory" required>
+                        <option value="товары">Товары</option>
+                        <option value="услуги">Услуги</option>
+                        <option value="прочие">Прочие</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Тип/Подкатегория</label>
+                    <input type="text" id="pType" placeholder="Например: Дизельный">
+                </div>
+                <div class="form-group">
+                    <label>Цена (₽) <span class="required">*</span></label>
+                    <input type="number" id="pPrice" required min="0">
+                </div>
+                <div class="form-group">
+                    <label>Рейтинг</label>
+                    <input type="number" id="pRating" step="0.1" min="0" max="5" value="4.5">
+                </div>
+                <div class="form-group">
+                    <label>Количество отзывов</label>
+                    <input type="number" id="pReviewsCount" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Ссылка на изображение</label>
+                    <input type="text" id="pImg" placeholder="https://placehold.co/400x300/...">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('productModal')">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== МОДАЛКА СОБЫТИЯ ===== -->
+    <div class="modal-overlay" id="eventModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="eventModalTitle">Добавить событие</h2>
+                <button class="close-btn" onclick="closeModal('eventModal')">&times;</button>
+            </div>
+            <form id="eventForm" onsubmit="saveEvent(event)">
+                <input type="hidden" id="editEventId">
+                <div class="form-group">
+                    <label>Название <span class="required">*</span></label>
+                    <input type="text" id="eTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>Тип <span class="required">*</span></label>
+                    <select id="eType" required>
+                        <option value="Выставка">Выставка</option>
+                        <option value="Семинар">Семинар</option>
+                        <option value="Вебинар">Вебинар</option>
+                        <option value="Конференция">Конференция</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Дата <span class="required">*</span></label>
+                    <input type="date" id="eDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Место</label>
+                    <input type="text" id="eLocation" placeholder="Москва, Экспоцентр">
+                </div>
+                <div class="form-group">
+                    <label>Описание</label>
+                    <textarea id="eDescription" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Статус</label>
+                    <select id="eStatus">
+                        <option value="upcoming">Скоро</option>
+                        <option value="ongoing">Идёт сейчас</option>
+                        <option value="past">Завершено</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('eventModal')">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // ========== ДАННЫЕ ==========
+        // ============================================================
+
+        // Базовые товары (для сброса)
+        const defaultProducts = [
+            { id: 1, name: "Погрузчик ММ-300", category: "товары", type: "Дизельный", price: 1250000,
+                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Погрузчик+ММ-300", rating: 4.8, reviewsCount: 12 },
+            { id: 2, name: "Штабелёр ММ-Эл", category: "товары", type: "Электрический", price: 890000,
+                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Штабелёр", rating: 4.9, reviewsCount: 8 },
+            { id: 3, name: "Ричтрак ММ-500", category: "товары", type: "Складской", price: 2100000,
+                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Ричтрак", rating: 4.7, reviewsCount: 15 },
+            { id: 4, name: "Тележка гидравл.", category: "товары", type: "Складская", price: 85000,
+                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Тележка", rating: 4.6, reviewsCount: 9 },
+            { id: 5, name: "Рампа складская", category: "товары", type: "Погрузка", price: 210000,
+                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Рампа", rating: 4.5, reviewsCount: 6 },
+            { id: 6, name: "Зарядная станция", category: "товары", type: "Литиевая", price: 320000,
+                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Зарядка", rating: 4.8, reviewsCount: 11 },
+            { id: 7, name: "Техобслуживание", category: "услуги", type: "Сервис", price: 15000,
+                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Техобслуживание", rating: 4.9, reviewsCount: 24 },
+            { id: 8, name: "Ремонт гидравлики", category: "услуги", type: "Ремонт", price: 25000,
+                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Ремонт+гидравлики", rating: 4.7, reviewsCount: 18 },
+            { id: 9, name: "Обучение операторов", category: "услуги", type: "Обучение", price: 45000,
+                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Обучение", rating: 4.8, reviewsCount: 14 },
+            { id: 10, name: "Запасные части", category: "прочие", type: "Запчасти", price: 3000,
+                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Запчасти", rating: 4.6, reviewsCount: 32 },
+            { id: 11, name: "Масло гидравлическое", category: "прочие", type: "Расходники", price: 8500,
+                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Масло", rating: 4.7, reviewsCount: 21 },
+            { id: 12, name: "Чехол для сиденья", category: "прочие", type: "Аксессуары", price: 4100,
+                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Чехол", rating: 4.4, reviewsCount: 9 }
+        ];
+
+        const defaultEvents = [
+            { id: 1, title: "СкладТех-2026", type: "Выставка", date: "2026-09-15", location: "Москва, Экспоцентр",
+                description: "Крупнейшая в России выставка складской техники.",
+                status: "upcoming" },
+            { id: 2, title: "Эффективный склад", type: "Семинар", date: "2026-10-05", location: "Санкт-Петербург",
+                description: "Однодневный семинар по оптимизации складских процессов.", status: "upcoming" },
+            { id: 3, title: "МобилМаш: техника будущего", type: "Вебинар", date: "2026-08-20", location: "Онлайн (Zoom)",
+                description: "Вебинар о новых моделях погрузчиков и штабелёров.", status: "ongoing" },
+            { id: 4, title: "Логистика и автоматизация", type: "Конференция", date: "2026-07-10",
+                location: "Екатеринбург, Космос-Холл",
+                description: "Двухдневная конференция с участием лидеров рынка.", status: "past" },
+            { id: 5, title: "Технофорум-2026", type: "Выставка", date: "2026-11-12", location: "Новосибирск, Экспоцентр",
+                description: "Сибирский форум промышленных технологий.", status: "upcoming" }
+        ];
+
+        // ============================================================
+        // ========== ЗАГРУЗКА/СОХРАНЕНИЕ ==========
+        // ============================================================
+
+        function loadData(key, defaultData) {
+            const saved = localStorage.getItem(key);
+            if (saved) {
+                try {
+                    return JSON.parse(saved);
+                } catch (e) {
+                    return defaultData;
+                }
+            }
+            // Если данных нет — сохраняем дефолтные
+            localStorage.setItem(key, JSON.stringify(defaultData));
+            return defaultData;
+        }
+
+        function saveData(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        // ============================================================
+        // ========== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ==========
+        // ============================================================
+
+        let products = loadData('mobilmash_products_admin', defaultProducts);
+        let reviews = loadData('mobilmash_reviews_admin', []);
+        let events = loadData('mobilmash_events_admin', defaultEvents);
+        let nextProductId = products.reduce((max, p) => Math.max(max, p.id), 0) + 1;
+        let nextEventId = events.reduce((max, e) => Math.max(max, e.id), 0) + 1;
+
+        // ============================================================
+        // ========== РЕНДЕР СТАТИСТИКИ ==========
+        // ============================================================
+
+        function renderStats() {
+            document.getElementById('statProducts').textContent = products.length;
+            document.getElementById('statReviews').textContent = reviews.length;
+            document.getElementById('statEvents').textContent = events.length;
+
+            const avgRating = reviews.length > 0 ?
+                (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1) :
+                '0.0';
+            document.getElementById('statRating').textContent = avgRating;
+
+            document.getElementById('productsCount').textContent = products.length;
+            document.getElementById('reviewsCount').textContent = reviews.length;
+            document.getElementById('eventsCount').textContent = events.length;
+
+            document.getElementById('infoProducts').textContent = products.length;
+            document.getElementById('infoReviews').textContent = reviews.length;
+            document.getElementById('infoEvents').textContent = events.length;
+
+            // Последние
+            if (products.length > 0) {
+                const last = products[products.length - 1];
+                document.getElementById('lastProduct').textContent = `${last.name} (${last.price.toLocaleString()} ₽)`;
+            }
+            if (reviews.length > 0) {
+                const last = reviews[reviews.length - 1];
+                document.getElementById('lastReview').textContent = `${last.author}: "${last.text.substring(0, 30)}${last.text.length > 30 ? '...' : ''}"`;
+            }
+        }
+
+        // ============================================================
+        // ========== РЕНДЕР ТАБЛИЦ ==========
+        // ============================================================
+
+        function renderProductsTable(search = '') {
+            const container = document.getElementById('productsTable');
+            let filtered = products;
+            if (search) {
+                const q = search.toLowerCase();
+                filtered = products.filter(p => p.name.toLowerCase().includes(q) || p.category.includes(q));
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-box"></i>
+                            <h4>Товаров не найдено</h4>
+                            <p>Нажмите «Добавить товар», чтобы создать первый</p>
+                        </div>
+                    `;
+                return;
+            }
+
+            let html = `<table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            <th>Категория</th>
+                            <th>Тип</th>
+                            <th>Цена</th>
+                            <th>Рейтинг</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+
+            filtered.forEach(p => {
+                html += `
+                        <tr>
+                            <td>#${p.id}</td>
+                            <td><strong>${p.name}</strong></td>
+                            <td><span class="status-badge active">${p.category}</span></td>
+                            <td>${p.type || '-'}</td>
+                            <td>${p.price.toLocaleString()} ₽</td>
+                            <td>${p.rating} ⭐ (${p.reviewsCount})</td>
+                            <td>
+                                <div class="actions">
+                                    <button class="edit-btn" onclick="editProduct(${p.id})" title="Редактировать"><i class="fas fa-edit"></i></button>
+                                    <button class="delete-btn" onclick="deleteProduct(${p.id})" title="Удалить"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+            });
+
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+
+        function renderReviewsTable(search = '') {
+            const container = document.getElementById('reviewsTable');
+            let filtered = reviews;
+            if (search) {
+                const q = search.toLowerCase();
+                filtered = reviews.filter(r => r.author.toLowerCase().includes(q) || r.text.toLowerCase().includes(q));
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-star"></i>
+                            <h4>Отзывов не найдено</h4>
+                            <p>Отзывы появятся, когда клиенты их оставят</p>
+                        </div>
+                    `;
+                return;
+            }
+
+            let html = `<table>
+                    <thead>
+                        <tr>
+                            <th>Автор</th>
+                            <th>Рейтинг</th>
+                            <th>Отзыв</th>
+                            <th>Дата</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+
+            filtered.forEach(r => {
+                html += `
+                        <tr>
+                            <td><strong>${r.author}</strong></td>
+                            <td>${'⭐'.repeat(Math.round(r.rating))}</td>
+                            <td>${r.text.length > 50 ? r.text.substring(0, 50) + '...' : r.text}</td>
+                            <td>${r.date || '—'}</td>
+                            <td>
+                                <div class="actions">
+                                    <button class="delete-btn" onclick="deleteReview(${r.id})" title="Удалить"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+            });
+
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+
+        function renderEventsTable(search = '') {
+            const container = document.getElementById('eventsTable');
+            let filtered = events;
+            if (search) {
+                const q = search.toLowerCase();
+                filtered = events.filter(e => e.title.toLowerCase().includes(q) || e.type.includes(q));
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-calendar"></i>
+                            <h4>Событий не найдено</h4>
+                            <p>Нажмите «Добавить событие», чтобы создать первое</p>
+                        </div>
+                    `;
+                return;
+            }
+
+            const statusMap = {
+                upcoming: 'Скоро',
+                ongoing: 'Идёт сейчас',
+                past: 'Завершено'
+            };
+
+            let html = `<table>
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Тип</th>
+                            <th>Дата</th>
+                            <th>Место</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+
+            filtered.forEach(e => {
+                html += `
+                        <tr>
+                            <td><strong>${e.title}</strong></td>
+                            <td>${e.type}</td>
+                            <td>${e.date}</td>
+                            <td>${e.location || '—'}</td>
+                            <td><span class="status-badge ${e.status === 'upcoming' ? 'active' : e.status === 'ongoing' ? 'pending' : 'inactive'}">${statusMap[e.status] || e.status}</span></td>
+                            <td>
+                                <div class="actions">
+                                    <button class="edit-btn" onclick="editEvent(${e.id})" title="Редактировать"><i class="fas fa-edit"></i></button>
+                                    <button class="delete-btn" onclick="deleteEvent(${e.id})" title="Удалить"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+            });
+
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+
+        function renderRecentProducts() {
+            const container = document.getElementById('recentProductsTable');
+            const recent = products.slice(-5).reverse();
+
+            if (recent.length === 0) {
+                container.innerHTML = `
+                        <div class="empty-state" style="padding:20px;">
+                            <p>Нет товаров</p>
+                        </div>
+                    `;
+                return;
+            }
+
+            let html = `<table>
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Категория</th>
+                            <th>Цена</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+
+            recent.forEach(p => {
+                html += `
+                        <tr>
+                            <td>${p.name}</td>
+                            <td><span class="status-badge active">${p.category}</span></td>
+                            <td>${p.price.toLocaleString()} ₽</td>
+                        </tr>
+                    `;
+            });
+
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+
+        // ============================================================
+        // ========== CRUD ТОВАРЫ ==========
+        // ============================================================
+
+        function openProductModal(productId = null) {
+            const modal = document.getElementById('productModal');
+            const form = document.getElementById('productForm');
+            form.reset();
+
+            if (productId) {
+                const product = products.find(p => p.id === productId);
+                if (!product) return;
+                document.getElementById('productModalTitle').textContent = 'Редактировать товар';
+                document.getElementById('editProductId').value = product.id;
+                document.getElementById('pName').value = product.name;
+                document.getElementById('pCategory').value = product.category;
+                document.getElementById('pType').value = product.type || '';
+                document.getElementById('pPrice').value = product.price;
+                document.getElementById('pRating').value = product.rating;
+                document.getElementById('pReviewsCount').value = product.reviewsCount;
+                document.getElementById('pImg').value = product.img || '';
+            } else {
+                document.getElementById('productModalTitle').textContent = 'Добавить товар';
+                document.getElementById('editProductId').value = '';
+                document.getElementById('pImg').value = 'https://placehold.co/400x300/2a3a2a/6b8f6b?text=Новый+товар';
+            }
+
+            modal.classList.add('show');
+        }
+
+        function saveProduct(e) {
+            e.preventDefault();
+            const id = document.getElementById('editProductId').value;
+            const name = document.getElementById('pName').value.trim();
+            const category = document.getElementById('pCategory').value;
+            const type = document.getElementById('pType').value.trim();
+            const price = parseInt(document.getElementById('pPrice').value);
+            const rating = parseFloat(document.getElementById('pRating').value) || 4.5;
+            const reviewsCount = parseInt(document.getElementById('pReviewsCount').value) || 0;
+            const img = document.getElementById('pImg').value.trim() || 'https://placehold.co/400x300/2a3a2a/6b8f6b?text=Новый+товар';
+
+            if (!name || !category || isNaN(price)) {
+                showToast('Ошибка', 'Заполните все обязательные поля', 'error');
+                return;
+            }
+
+            if (id) {
+                // Редактирование
+                const index = products.findIndex(p => p.id === parseInt(id));
+                if (index !== -1) {
+                    products[index] = { ...products[index], name, category, type, price, rating, reviewsCount, img };
+                }
+                showToast('Успех', 'Товар обновлён', 'success');
+            } else {
+                // Добавление
+                const newProduct = {
+                    id: nextProductId++,
+                    name,
+                    category,
+                    type,
+                    price,
+                    rating,
+                    reviewsCount,
+                    img
+                };
+                products.push(newProduct);
+                showToast('Успех', 'Товар добавлен', 'success');
+            }
+
+            saveData('mobilmash_products_admin', products);
+            syncWithMainSite();
+            renderAll();
+            closeModal('productModal');
+        }
+
+        function editProduct(id) {
+            openProductModal(id);
+        }
+
+        function deleteProduct(id) {
+            if (!confirm('Удалить этот товар?')) return;
+            products = products.filter(p => p.id !== id);
+            saveData('mobilmash_products_admin', products);
+            syncWithMainSite();
+            renderAll();
+            showToast('Успех', 'Товар удалён', 'success');
+        }
+
+        // ============================================================
+        // ========== CRUD ОТЗЫВЫ ==========
+        // ============================================================
+
+        function deleteReview(id) {
+            if (!confirm('Удалить этот отзыв?')) return;
+            reviews = reviews.filter(r => r.id !== id);
+            saveData('mobilmash_reviews_admin', reviews);
+            syncWithMainSite();
+            renderAll();
+            showToast('Успех', 'Отзыв удалён', 'success');
+        }
+
+        // ============================================================
+        // ========== CRUD СОБЫТИЯ ==========
+        // ============================================================
+
+        function openEventModal(eventId = null) {
+            const modal = document.getElementById('eventModal');
+            const form = document.getElementById('eventForm');
+            form.reset();
+
+            if (eventId) {
+                const event = events.find(e => e.id === eventId);
+                if (!event) return;
+                document.getElementById('eventModalTitle').textContent = 'Редактировать событие';
+                document.getElementById('editEventId').value = event.id;
+                document.getElementById('eTitle').value = event.title;
+                document.getElementById('eType').value = event.type;
+                document.getElementById('eDate').value = event.date;
+                document.getElementById('eLocation').value = event.location || '';
+                document.getElementById('eDescription').value = event.description || '';
+                document.getElementById('eStatus').value = event.status;
+            } else {
+                document.getElementById('eventModalTitle').textContent = 'Добавить событие';
+                document.getElementById('editEventId').value = '';
+                // Устанавливаем дату по умолчанию — через месяц
+                const date = new Date();
+                date.setMonth(date.getMonth() + 1);
+                document.getElementById('eDate').value = date.toISOString().slice(0, 10);
+            }
+
+            modal.classList.add('show');
+        }
+
+        function saveEvent(e) {
+            e.preventDefault();
+            const id = document.getElementById('editEventId').value;
+            const title = document.getElementById('eTitle').value.trim();
+            const type = document.getElementById('eType').value;
+            const date = document.getElementById('eDate').value;
+            const location = document.getElementById('eLocation').value.trim();
+            const description = document.getElementById('eDescription').value.trim();
+            const status = document.getElementById('eStatus').value;
+
+            if (!title || !type || !date) {
+                showToast('Ошибка', 'Заполните все обязательные поля', 'error');
+                return;
+            }
+
+            if (id) {
+                const index = events.findIndex(e => e.id === parseInt(id));
+                if (index !== -1) {
+                    events[index] = { ...events[index], title, type, date, location, description, status };
+                }
+                showToast('Успех', 'Событие обновлено', 'success');
+            } else {
+                const newEvent = {
+                    id: nextEventId++,
+                    title,
+                    type,
+                    date,
+                    location,
+                    description,
+                    status
+                };
+                events.push(newEvent);
+                showToast('Успех', 'Событие добавлено', 'success');
+            }
+
+            saveData('mobilmash_events_admin', events);
+            syncWithMainSite();
+            renderAll();
+            closeModal('eventModal');
+        }
+
+        function editEvent(id) {
+            openEventModal(id);
+        }
+
+        function deleteEvent(id) {
+            if (!confirm('Удалить это событие?')) return;
+            events = events.filter(e => e.id !== id);
+            saveData('mobilmash_events_admin', events);
+            syncWithMainSite();
+            renderAll();
+            showToast('Успех', 'Событие удалено', 'success');
+        }
+
+        // ============================================================
+        // ========== СБРОС ДАННЫХ ==========
+        // ============================================================
+
+        function resetProducts() {
+            if (!confirm('Сбросить все товары к стандартному набору?')) return;
+            products = JSON.parse(JSON.stringify(defaultProducts));
+            nextProductId = products.reduce((max, p) => Math.max(max, p.id), 0) + 1;
+            saveData('mobilmash_products_admin', products);
+            syncWithMainSite();
+            renderAll();
+            showToast('Успех', 'Товары сброшены', 'success');
+        }
+
+        function resetReviews() {
+            if (!confirm('Удалить все отзывы?')) return;
+            reviews = [];
+            saveData('mobilmash_reviews_admin', reviews);
+            syncWithMainSite();
+            renderAll();
+            showToast('Успех', 'Отзывы удалены', 'success');
+        }
+
+        function resetEvents() {
+            if (!confirm('Сбросить все события к стандартному набору?')) return;
+            events = JSON.parse(JSON.stringify(defaultEvents));
+            nextEventId = events.reduce((max, e) => Math.max(max, e.id), 0) + 1;
+            saveData('mobilmash_events_admin', events);
+            syncWithMainSite();
+            renderAll();
+            showToast('Успех', 'События сброшены', 'success');
+        }
+
+        function clearAllData() {
+            if (!confirm('Удалить ВСЕ данные? Это действие необратимо!')) return;
+            if (!confirm('Точно удалить всё?')) return;
+            localStorage.removeItem('mobilmash_products_admin');
+            localStorage.removeItem('mobilmash_reviews_admin');
+            localStorage.removeItem('mobilmash_events_admin');
+            products = JSON.parse(JSON.stringify(defaultProducts));
+            reviews = [];
+            events = JSON.parse(JSON.stringify(defaultEvents));
+            nextProductId = products.reduce((max, p) => Math.max(max, p.id), 0) + 1;
+            nextEventId = events.reduce((max, e) => Math.max(max, e.id), 0) + 1;
+            renderAll();
+            syncWithMainSite();
+            showToast('Успех', 'Все данные очищены', 'success');
+        }
+
+        // ============================================================
+        // ========== ЭКСПОРТ/ИМПОРТ ==========
+        // ============================================================
+
+        function exportData() {
+            const data = {
+                products,
+                reviews,
+                events,
+                exportedAt: new Date().toISOString()
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `mobilmash_backup_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Успех', 'Данные экспортированы', 'success');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.products) {
+                        products = data.products;
+                        nextProductId = products.reduce((max, p) => Math.max(max, p.id), 0) + 1;
+                        saveData('mobilmash_products_admin', products);
+                    }
+                    if (data.reviews) {
+                        reviews = data.reviews;
+                        saveData('mobilmash_reviews_admin', reviews);
+                    }
+                    if (data.events) {
+                        events = data.events;
+                        nextEventId = events.reduce((max, e) => Math.max(max, e.id), 0) + 1;
+                        saveData('mobilmash_events_admin', events);
+                    }
+                    renderAll();
+                    syncWithMainSite();
+                    showToast('Успех', 'Данные импортированы', 'success');
+                } catch (err) {
+                    showToast('Ошибка', 'Неверный формат файла', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // ============================================================
+        // ========== СИНХРОНИЗАЦИЯ ==========
+        // ============================================================
+
+        function syncWithMainSite() {
+            // Копируем данные в ключи, которые использует основной сайт
+            localStorage.setItem('mobilmash_products', JSON.stringify(products));
+            localStorage.setItem('mobilmash_reviews', JSON.stringify(reviews));
+            localStorage.setItem('mobilmash_events', JSON.stringify(events));
+
+            document.getElementById('syncStatus').textContent = '✅ Синхронизировано: ' + new Date().toLocaleString();
+            showToast('Успех', 'Данные синхронизированы с основным сайтом', 'success');
+        }
+
+        // ============================================================
+        // ========== ВСПОМОГАТЕЛЬНЫЕ ==========
+        // ============================================================
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+
+        function showToast(title, message, type = 'success') {
+            const existing = document.querySelector('.toast');
+            if (existing) existing.remove();
+
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                    <div class="toast-title">${type === 'success' ? '✅' : '❌'} ${title}</div>
+                    <div class="toast-message">${message}</div>
+                `;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function renderAll() {
+            renderStats();
+            renderProductsTable(document.getElementById('productSearch')?.value || '');
+            renderReviewsTable(document.getElementById('reviewSearch')?.value || '');
+            renderEventsTable(document.getElementById('eventSearch')?.value || '');
+            renderRecentProducts();
+        }
+
+        function refreshData() {
+            // Перезагружаем данные из localStorage
+            products = loadData('mobilmash_products_admin', defaultProducts);
+            reviews = loadData('mobilmash_reviews_admin', []);
+            events = loadData('mobilmash_events_admin', defaultEvents);
+            nextProductId = products.reduce((max, p) => Math.max(max, p.id), 0) + 1;
+            nextEventId = events.reduce((max, e) => Math.max(max, e.id), 0) + 1;
+            renderAll();
+            showToast('Успех', 'Данные обновлены', 'success');
+        }
+
+        // ============================================================
+        // ========== НАВИГАЦИЯ ==========
+        // ============================================================
+
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+
+                const page = this.dataset.page;
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.getElementById(`page-${page}`).classList.add('active');
+            });
+        });
+
+        // ============================================================
+        // ========== ЗАКРЫТИЕ МОДАЛОК ПО ESC ==========
+        // ============================================================
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay.show').forEach(m => m.classList.remove('show'));
+            }
+        });
+
+        // Закрытие по клику на фон
+        document.querySelectorAll('.modal-overlay').forEach(m => {
+            m.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('show');
+                }
+            });
+        });
+
+        // ============================================================
+        // ========== ЗАПУСК ==========
+        // ============================================================
+
+        renderAll();
+        document.getElementById('syncStatus').textContent = '🔄 Данные синхронизируются автоматически';
+        syncWithMainSite();
+
+        console.log('🔐 Админ-панель МобилМаш загружена');
+        console.log(`📦 Товаров: ${products.length}, ⭐ Отзывов: ${reviews.length}, 📅 Событий: ${events.length}`);
+    </script>
+</body>
+</html>
