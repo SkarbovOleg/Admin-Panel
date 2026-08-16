@@ -350,6 +350,15 @@
             background: var(--bg-primary);
         }
 
+        .logo-preview {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            object-fit: contain;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+        }
+
         .status-badge {
             padding: 2px 12px;
             border-radius: 30px;
@@ -581,6 +590,43 @@
             display: block;
         }
 
+        /* ===== НАСТРОЙКИ ЛОГОТИПА ===== */
+        .logo-settings {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .logo-settings .current-logo {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .logo-settings .current-logo .logo-wrapper {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            display: inline-block;
+        }
+
+        .logo-settings .current-logo .logo-wrapper img {
+            max-height: 80px;
+            max-width: 200px;
+            display: block;
+        }
+
+        .logo-settings .current-logo .logo-info {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .logo-settings .current-logo .logo-info strong {
+            color: var(--text-primary);
+        }
+
         @media (max-width: 768px) {
             .sidebar {
                 width: 60px;
@@ -616,6 +662,11 @@
 
             .stats-grid {
                 grid-template-columns: 1fr 1fr;
+            }
+
+            .logo-settings .current-logo {
+                flex-direction: column;
+                align-items: flex-start;
             }
         }
 
@@ -798,6 +849,42 @@
                 <h1>⚙️ Настройки</h1>
             </div>
 
+            <!-- ===== ЛОГОТИП ===== -->
+            <div class="table-container" style="padding:24px; margin-bottom:24px;">
+                <h3 style="margin-bottom:16px;">🖼️ Логотип компании</h3>
+                <div class="logo-settings">
+                    <div class="current-logo">
+                        <div class="logo-wrapper">
+                            <img id="currentLogoPreview" src="" alt="Текущий логотип">
+                        </div>
+                        <div class="logo-info">
+                            <div><strong>Текущий логотип</strong></div>
+                            <div id="logoStatus" style="font-size:13px; margin-top:4px;">Логотип не загружен</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                        <div class="image-upload-area" id="logoUploadArea" style="max-width:400px; padding:16px;">
+                            <img id="logoPreview" class="upload-preview" src="" alt="Предпросмотр логотипа">
+                            <div class="upload-placeholder">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Нажмите или перетащите логотип</p>
+                                <p style="font-size:12px; color:var(--text-muted);">PNG, JPG, WEBP до 2 МБ<br>Рекомендуемый размер: 200×60 px</p>
+                            </div>
+                            <input type="file" id="logoFile" accept="image/*" onchange="handleLogoUpload(event)">
+                        </div>
+                        <div style="display:flex; gap:8px; align-items:flex-end;">
+                            <button class="btn btn-primary" onclick="saveLogo()">
+                                <i class="fas fa-save"></i> Сохранить логотип
+                            </button>
+                            <button class="btn btn-danger" onclick="removeLogo()">
+                                <i class="fas fa-trash"></i> Удалить
+                            </button>
+                        </div>
+                    </div>
+                    <div id="logoMessage" style="font-size:14px; color:var(--text-secondary); margin-top:8px;"></div>
+                </div>
+            </div>
+
             <div class="table-container" style="padding:24px;">
                 <h3 style="margin-bottom:16px;">Управление данными</h3>
                 <div style="display:flex; flex-wrap:wrap; gap:12px;">
@@ -962,6 +1049,15 @@
             localStorage.setItem(key, JSON.stringify(data));
         }
 
+        function loadString(key, defaultVal) {
+            const saved = localStorage.getItem(key);
+            return saved !== null ? saved : defaultVal;
+        }
+
+        function saveString(key, val) {
+            localStorage.setItem(key, val);
+        }
+
         // ============================================================
         // ========== ДАННЫЕ ==========
         // ============================================================
@@ -1018,8 +1114,86 @@
         let nextProductId = products.reduce((max, p) => Math.max(max, p.id), 0) + 1;
         let nextEventId = events.reduce((max, e) => Math.max(max, e.id), 0) + 1;
 
+        // ===== ЛОГОТИП =====
+        let logoData = loadString('mobilmash_logo', '');
+
         // ============================================================
-        // ========== ЗАГРУЗКА ФОТО ==========
+        // ========== ЛОГОТИП ==========
+        // ============================================================
+
+        let newLogoData = null;
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('Ошибка', 'Файл больше 2 МБ', 'error');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                newLogoData = e.target.result;
+                document.getElementById('logoPreview').src = newLogoData;
+                document.getElementById('logoUploadArea').classList.add('has-image');
+                document.getElementById('logoMessage').textContent = '🔄 Логотип загружен, нажмите «Сохранить»';
+                document.getElementById('logoMessage').style.color = 'var(--warning)';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveLogo() {
+            if (newLogoData) {
+                logoData = newLogoData;
+                saveString('mobilmash_logo', logoData);
+                updateLogoDisplay();
+                document.getElementById('logoMessage').textContent = '✅ Логотип сохранён!';
+                document.getElementById('logoMessage').style.color = 'var(--success)';
+                showToast('Успех', 'Логотип сохранён', 'success');
+                syncWithMainSite();
+            } else {
+                showToast('Ошибка', 'Сначала загрузите логотип', 'error');
+            }
+        }
+
+        function removeLogo() {
+            if (!confirm('Удалить логотип?')) return;
+            logoData = '';
+            newLogoData = null;
+            saveString('mobilmash_logo', '');
+            document.getElementById('logoUploadArea').classList.remove('has-image');
+            document.getElementById('logoPreview').src = '';
+            document.getElementById('logoFile').value = '';
+            updateLogoDisplay();
+            document.getElementById('logoMessage').textContent = '🗑️ Логотип удалён';
+            document.getElementById('logoMessage').style.color = 'var(--danger)';
+            showToast('Успех', 'Логотип удалён', 'success');
+            syncWithMainSite();
+        }
+
+        function updateLogoDisplay() {
+            const preview = document.getElementById('currentLogoPreview');
+            const status = document.getElementById('logoStatus');
+            if (logoData && logoData.length > 100) {
+                preview.src = logoData;
+                status.textContent = '✅ Логотип загружен';
+                status.style.color = 'var(--success)';
+                // Также обновляем превью в форме загрузки
+                if (!newLogoData) {
+                    document.getElementById('logoPreview').src = logoData;
+                    document.getElementById('logoUploadArea').classList.add('has-image');
+                }
+            } else {
+                preview.src = '';
+                status.textContent = '❌ Логотип не загружен';
+                status.style.color = 'var(--danger)';
+            }
+        }
+
+        // ============================================================
+        // ========== ЗАГРУЗКА ФОТО ТОВАРОВ ==========
         // ============================================================
 
         function handleImageUpload(event) {
@@ -1522,11 +1696,14 @@
             localStorage.removeItem('mobilmash_products_admin');
             localStorage.removeItem('mobilmash_reviews_admin');
             localStorage.removeItem('mobilmash_events_admin');
+            localStorage.removeItem('mobilmash_logo');
             products = JSON.parse(JSON.stringify(defaultProducts));
             reviews = [];
             events = JSON.parse(JSON.stringify(defaultEvents));
+            logoData = '';
             nextProductId = products.reduce((max, p) => Math.max(max, p.id), 0) + 1;
             nextEventId = events.reduce((max, e) => Math.max(max, e.id), 0) + 1;
+            updateLogoDisplay();
             renderAll();
             syncWithMainSite();
             showToast('Успех', 'Все данные очищены', 'success');
@@ -1541,6 +1718,7 @@
                 products,
                 reviews,
                 events,
+                logo: logoData,
                 exportedAt: new Date().toISOString()
             };
             const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -1574,6 +1752,11 @@
                         nextEventId = events.reduce((max, e) => Math.max(max, e.id), 0) + 1;
                         saveData('mobilmash_events_admin', events);
                     }
+                    if (data.logo) {
+                        logoData = data.logo;
+                        saveString('mobilmash_logo', logoData);
+                        updateLogoDisplay();
+                    }
                     renderAll();
                     syncWithMainSite();
                     showToast('Успех', 'Данные импортированы', 'success');
@@ -1593,6 +1776,7 @@
             localStorage.setItem('mobilmash_products', JSON.stringify(products));
             localStorage.setItem('mobilmash_reviews', JSON.stringify(reviews));
             localStorage.setItem('mobilmash_events', JSON.stringify(events));
+            localStorage.setItem('mobilmash_logo', logoData);
             document.getElementById('syncStatus').textContent = '✅ Синхронизировано: ' + new Date().toLocaleString();
             showToast('Успех', 'Данные синхронизированы с основным сайтом', 'success');
         }
@@ -1631,8 +1815,10 @@
             products = loadData('mobilmash_products_admin', defaultProducts);
             reviews = loadData('mobilmash_reviews_admin', []);
             events = loadData('mobilmash_events_admin', defaultEvents);
+            logoData = loadString('mobilmash_logo', '');
             nextProductId = products.reduce((max, p) => Math.max(max, p.id), 0) + 1;
             nextEventId = events.reduce((max, e) => Math.max(max, e.id), 0) + 1;
+            updateLogoDisplay();
             renderAll();
             showToast('Успех', 'Данные обновлены', 'success');
         }
@@ -1674,12 +1860,14 @@
         // ========== ЗАПУСК ==========
         // ============================================================
 
+        updateLogoDisplay();
         renderAll();
         document.getElementById('syncStatus').textContent = '🔄 Данные синхронизируются автоматически';
         syncWithMainSite();
 
         console.log('🔐 Админ-панель МобилМаш загружена');
         console.log(`📦 Товаров: ${products.length}, ⭐ Отзывов: ${reviews.length}, 📅 Событий: ${events.length}`);
+        console.log(`🖼️ Логотип: ${logoData ? 'загружен' : 'не загружен'}`);
     </script>
 </body>
 </html>
