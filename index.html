@@ -469,7 +469,6 @@
             color: var(--text-primary);
         }
 
-        /* ===== ЗАГРУЗКА ФОТО ===== */
         .image-upload-area {
             border: 2px dashed var(--border-color);
             border-radius: 12px;
@@ -590,7 +589,6 @@
             display: block;
         }
 
-        /* ===== НАСТРОЙКИ ЛОГОТИПА ===== */
         .logo-settings {
             display: flex;
             flex-direction: column;
@@ -868,7 +866,7 @@
                             <div class="upload-placeholder">
                                 <i class="fas fa-cloud-upload-alt"></i>
                                 <p>Нажмите или перетащите логотип</p>
-                                <p style="font-size:12px; color:var(--text-muted);">PNG, JPG, WEBP до 2 МБ<br>Рекомендуемый размер: 200×60 px</p>
+                                <p style="font-size:12px; color:var(--text-muted);">PNG, JPG, WEBP до 2 МБ<br>Рекомендуемый размер: 400×120 px</p>
                             </div>
                             <input type="file" id="logoFile" accept="image/*" onchange="handleLogoUpload(event)">
                         </div>
@@ -1114,7 +1112,6 @@
         let nextProductId = products.reduce((max, p) => Math.max(max, p.id), 0) + 1;
         let nextEventId = events.reduce((max, e) => Math.max(max, e.id), 0) + 1;
 
-        // ===== ЛОГОТИП =====
         let logoData = loadString('mobilmash_logo', '');
 
         // ============================================================
@@ -1180,7 +1177,6 @@
                 preview.src = logoData;
                 status.textContent = '✅ Логотип загружен';
                 status.style.color = 'var(--success)';
-                // Также обновляем превью в форме загрузки
                 if (!newLogoData) {
                     document.getElementById('logoPreview').src = logoData;
                     document.getElementById('logoUploadArea').classList.add('has-image');
@@ -1235,7 +1231,7 @@
         }
 
         // ============================================================
-        // ========== РЕНДЕР СТАТИСТИКИ ==========
+        // ========== РЕНДЕР ==========
         // ============================================================
 
         function renderStats() {
@@ -1252,10 +1248,6 @@
             document.getElementById('reviewsCount').textContent = reviews.length;
             document.getElementById('eventsCount').textContent = events.length;
         }
-
-        // ============================================================
-        // ========== РЕНДЕР ТАБЛИЦ ==========
-        // ============================================================
 
         function renderProductsTable(search = '') {
             const container = document.getElementById('productsTable');
