@@ -38,7 +38,6 @@
             min-height: 100vh;
         }
 
-        /* ===== САЙДБАР ===== */
         .sidebar {
             width: var(--sidebar-width);
             background: var(--bg-secondary);
@@ -112,14 +111,6 @@
             border-radius: 30px;
         }
 
-        .sidebar .nav-item .badge.danger {
-            background: var(--danger);
-        }
-
-        .sidebar .nav-item .badge.success {
-            background: var(--success);
-        }
-
         .sidebar-footer {
             position: absolute;
             bottom: 20px;
@@ -133,7 +124,6 @@
             padding-top: 16px;
         }
 
-        /* ===== ОСНОВНОЙ КОНТЕНТ ===== */
         .main-content {
             margin-left: var(--sidebar-width);
             flex: 1;
@@ -153,12 +143,6 @@
         .page-header h1 {
             font-size: 28px;
             font-weight: 600;
-        }
-
-        .page-header .header-actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
         }
 
         .btn {
@@ -218,7 +202,6 @@
             font-size: 12px;
         }
 
-        /* ===== СТАТИСТИКА ===== */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -259,7 +242,6 @@
             color: var(--warning);
         }
 
-        /* ===== ТАБЛИЦЫ ===== */
         .table-container {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
@@ -360,6 +342,14 @@
             background: rgba(248, 81, 73, 0.15);
         }
 
+        .product-thumb {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: var(--bg-primary);
+        }
+
         .status-badge {
             padding: 2px 12px;
             border-radius: 30px;
@@ -373,17 +363,6 @@
             color: var(--success);
         }
 
-        .status-badge.inactive {
-            background: rgba(248, 81, 73, 0.2);
-            color: var(--danger);
-        }
-
-        .status-badge.pending {
-            background: rgba(210, 153, 34, 0.2);
-            color: var(--warning);
-        }
-
-        /* ===== МОДАЛЬНОЕ ОКНО ===== */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -481,6 +460,57 @@
             color: var(--text-primary);
         }
 
+        /* ===== ЗАГРУЗКА ФОТО ===== */
+        .image-upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            background: var(--bg-primary);
+            position: relative;
+        }
+
+        .image-upload-area:hover {
+            border-color: var(--accent);
+            background: var(--bg-hover);
+        }
+
+        .image-upload-area .upload-preview {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+            display: none;
+            margin: 0 auto;
+        }
+
+        .image-upload-area .upload-placeholder {
+            color: var(--text-secondary);
+        }
+
+        .image-upload-area .upload-placeholder i {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+        }
+
+        .image-upload-area input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .image-upload-area.has-image .upload-placeholder {
+            display: none;
+        }
+
+        .image-upload-area.has-image .upload-preview {
+            display: block;
+        }
+
         .modal .form-actions {
             display: flex;
             gap: 10px;
@@ -488,7 +518,6 @@
             justify-content: flex-end;
         }
 
-        /* ===== ПУСТЫЕ СОСТОЯНИЯ ===== */
         .empty-state {
             text-align: center;
             padding: 40px 20px;
@@ -501,12 +530,6 @@
             margin-bottom: 12px;
         }
 
-        .empty-state h4 {
-            color: var(--text-primary);
-            margin-bottom: 4px;
-        }
-
-        /* ===== ТОСТ ===== */
         .toast {
             position: fixed;
             bottom: 30px;
@@ -550,7 +573,6 @@
             }
         }
 
-        /* ===== ПОДСТРАНИЦЫ ===== */
         .page {
             display: none;
         }
@@ -559,7 +581,6 @@
             display: block;
         }
 
-        /* ===== АДАПТИВ ===== */
         @media (max-width: 768px) {
             .sidebar {
                 width: 60px;
@@ -596,10 +617,6 @@
             .stats-grid {
                 grid-template-columns: 1fr 1fr;
             }
-
-            .page-header h1 {
-                font-size: 22px;
-            }
         }
 
         @media (max-width: 480px) {
@@ -628,7 +645,6 @@
     </style>
 </head>
 <body>
-    <!-- ===== САЙДБАР ===== -->
     <aside class="sidebar">
         <div class="logo">
             <h2>Мобил<span>Маш</span></h2>
@@ -664,7 +680,6 @@
         </div>
     </aside>
 
-    <!-- ===== ОСНОВНОЙ КОНТЕНТ ===== -->
     <main class="main-content">
 
         <!-- ===== ДАШБОРД ===== -->
@@ -694,17 +709,6 @@
                 <div class="stat-card">
                     <div class="stat-label">Средний рейтинг</div>
                     <div class="stat-value" id="statRating">0.0</div>
-                </div>
-            </div>
-
-            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px; margin-bottom:20px;">
-                <div class="stat-card">
-                    <div class="stat-label">Последний добавленный товар</div>
-                    <div id="lastProduct" style="margin-top:8px; color:var(--text-secondary);">Нет товаров</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-label">Последний отзыв</div>
-                    <div id="lastReview" style="margin-top:8px; color:var(--text-secondary);">Нет отзывов</div>
                 </div>
             </div>
 
@@ -814,24 +818,11 @@
                 <h3 style="margin-bottom:16px;">Синхронизация</h3>
                 <p style="color:var(--text-secondary); font-size:14px; margin-bottom:12px;">
                     Все данные хранятся в localStorage вашего браузера.
-                    Чтобы подключить админ-панель к основному сайту, убедитесь, что оба сайта используют один и тот же ключ localStorage:
-                    <code style="background:var(--bg-primary); padding:2px 8px; border-radius:4px; color:var(--accent);">mobilmash_*</code>
                 </p>
                 <button class="btn btn-primary" onclick="syncWithMainSite()">
                     <i class="fas fa-sync"></i> Синхронизировать с основным сайтом
                 </button>
                 <div id="syncStatus" style="margin-top:12px; color:var(--text-secondary); font-size:14px;"></div>
-
-                <hr style="border-color:var(--border-color); margin:24px 0;">
-
-                <h3 style="margin-bottom:16px;">Информация о системе</h3>
-                <div style="color:var(--text-secondary); font-size:14px; line-height:1.8;">
-                    <div><strong>Хранилище:</strong> localStorage</div>
-                    <div><strong>Ключи:</strong> mobilmash_products, mobilmash_reviews, mobilmash_events</div>
-                    <div><strong>Всего товаров:</strong> <span id="infoProducts">0</span></div>
-                    <div><strong>Всего отзывов:</strong> <span id="infoReviews">0</span></div>
-                    <div><strong>Всего событий:</strong> <span id="infoEvents">0</span></div>
-                </div>
             </div>
         </div>
 
@@ -875,8 +866,17 @@
                     <input type="number" id="pReviewsCount" min="0" value="0">
                 </div>
                 <div class="form-group">
-                    <label>Ссылка на изображение</label>
-                    <input type="text" id="pImg" placeholder="https://placehold.co/400x300/...">
+                    <label>Фото товара</label>
+                    <div class="image-upload-area" id="imageUploadArea">
+                        <img id="imagePreview" class="upload-preview" src="" alt="Предпросмотр">
+                        <div class="upload-placeholder">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Нажмите или перетащите фото</p>
+                            <p style="font-size:12px; color:var(--text-muted);">PNG, JPG, WEBP до 5 МБ</p>
+                        </div>
+                        <input type="file" id="pImageFile" accept="image/*" onchange="handleImageUpload(event)">
+                    </div>
+                    <input type="hidden" id="pImageData">
                 </div>
                 <div class="form-actions">
                     <button type="button" class="btn btn-outline" onclick="closeModal('productModal')">Отмена</button>
@@ -938,35 +938,59 @@
 
     <script>
         // ============================================================
+        // ========== ЗАГРУЗКА/СОХРАНЕНИЕ ==========
+        // ============================================================
+
+        function loadData(key, defaultData) {
+            const saved = localStorage.getItem(key);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        return parsed;
+                    }
+                    return defaultData;
+                } catch (e) {
+                    return defaultData;
+                }
+            }
+            localStorage.setItem(key, JSON.stringify(defaultData));
+            return defaultData;
+        }
+
+        function saveData(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        // ============================================================
         // ========== ДАННЫЕ ==========
         // ============================================================
 
-        // Базовые товары (для сброса)
         const defaultProducts = [
             { id: 1, name: "Погрузчик ММ-300", category: "товары", type: "Дизельный", price: 1250000,
-                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Погрузчик+ММ-300", rating: 4.8, reviewsCount: 12 },
+                imageData: "", rating: 4.8, reviewsCount: 12 },
             { id: 2, name: "Штабелёр ММ-Эл", category: "товары", type: "Электрический", price: 890000,
-                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Штабелёр", rating: 4.9, reviewsCount: 8 },
+                imageData: "", rating: 4.9, reviewsCount: 8 },
             { id: 3, name: "Ричтрак ММ-500", category: "товары", type: "Складской", price: 2100000,
-                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Ричтрак", rating: 4.7, reviewsCount: 15 },
+                imageData: "", rating: 4.7, reviewsCount: 15 },
             { id: 4, name: "Тележка гидравл.", category: "товары", type: "Складская", price: 85000,
-                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Тележка", rating: 4.6, reviewsCount: 9 },
+                imageData: "", rating: 4.6, reviewsCount: 9 },
             { id: 5, name: "Рампа складская", category: "товары", type: "Погрузка", price: 210000,
-                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Рампа", rating: 4.5, reviewsCount: 6 },
+                imageData: "", rating: 4.5, reviewsCount: 6 },
             { id: 6, name: "Зарядная станция", category: "товары", type: "Литиевая", price: 320000,
-                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Зарядка", rating: 4.8, reviewsCount: 11 },
+                imageData: "", rating: 4.8, reviewsCount: 11 },
             { id: 7, name: "Техобслуживание", category: "услуги", type: "Сервис", price: 15000,
-                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Техобслуживание", rating: 4.9, reviewsCount: 24 },
+                imageData: "", rating: 4.9, reviewsCount: 24 },
             { id: 8, name: "Ремонт гидравлики", category: "услуги", type: "Ремонт", price: 25000,
-                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Ремонт+гидравлики", rating: 4.7, reviewsCount: 18 },
+                imageData: "", rating: 4.7, reviewsCount: 18 },
             { id: 9, name: "Обучение операторов", category: "услуги", type: "Обучение", price: 45000,
-                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Обучение", rating: 4.8, reviewsCount: 14 },
+                imageData: "", rating: 4.8, reviewsCount: 14 },
             { id: 10, name: "Запасные части", category: "прочие", type: "Запчасти", price: 3000,
-                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Запчасти", rating: 4.6, reviewsCount: 32 },
+                imageData: "", rating: 4.6, reviewsCount: 32 },
             { id: 11, name: "Масло гидравлическое", category: "прочие", type: "Расходники", price: 8500,
-                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Масло", rating: 4.7, reviewsCount: 21 },
+                imageData: "", rating: 4.7, reviewsCount: 21 },
             { id: 12, name: "Чехол для сиденья", category: "прочие", type: "Аксессуары", price: 4100,
-                img: "https://placehold.co/400x300/2a3a2a/6b8f6b?text=Чехол", rating: 4.4, reviewsCount: 9 }
+                imageData: "", rating: 4.4, reviewsCount: 9 }
         ];
 
         const defaultEvents = [
@@ -985,28 +1009,6 @@
         ];
 
         // ============================================================
-        // ========== ЗАГРУЗКА/СОХРАНЕНИЕ ==========
-        // ============================================================
-
-        function loadData(key, defaultData) {
-            const saved = localStorage.getItem(key);
-            if (saved) {
-                try {
-                    return JSON.parse(saved);
-                } catch (e) {
-                    return defaultData;
-                }
-            }
-            // Если данных нет — сохраняем дефолтные
-            localStorage.setItem(key, JSON.stringify(defaultData));
-            return defaultData;
-        }
-
-        function saveData(key, data) {
-            localStorage.setItem(key, JSON.stringify(data));
-        }
-
-        // ============================================================
         // ========== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ==========
         // ============================================================
 
@@ -1015,6 +1017,48 @@
         let events = loadData('mobilmash_events_admin', defaultEvents);
         let nextProductId = products.reduce((max, p) => Math.max(max, p.id), 0) + 1;
         let nextEventId = events.reduce((max, e) => Math.max(max, e.id), 0) + 1;
+
+        // ============================================================
+        // ========== ЗАГРУЗКА ФОТО ==========
+        // ============================================================
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('Ошибка', 'Файл больше 5 МБ', 'error');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                document.getElementById('pImageData').value = dataUrl;
+                const preview = document.getElementById('imagePreview');
+                preview.src = dataUrl;
+                document.getElementById('imageUploadArea').classList.add('has-image');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearImageUpload() {
+            document.getElementById('pImageData').value = '';
+            document.getElementById('imagePreview').src = '';
+            document.getElementById('imageUploadArea').classList.remove('has-image');
+            document.getElementById('pImageFile').value = '';
+        }
+
+        function setImagePreview(dataUrl) {
+            if (dataUrl) {
+                document.getElementById('imagePreview').src = dataUrl;
+                document.getElementById('imageUploadArea').classList.add('has-image');
+                document.getElementById('pImageData').value = dataUrl;
+            } else {
+                clearImageUpload();
+            }
+        }
 
         // ============================================================
         // ========== РЕНДЕР СТАТИСТИКИ ==========
@@ -1033,20 +1077,6 @@
             document.getElementById('productsCount').textContent = products.length;
             document.getElementById('reviewsCount').textContent = reviews.length;
             document.getElementById('eventsCount').textContent = events.length;
-
-            document.getElementById('infoProducts').textContent = products.length;
-            document.getElementById('infoReviews').textContent = reviews.length;
-            document.getElementById('infoEvents').textContent = events.length;
-
-            // Последние
-            if (products.length > 0) {
-                const last = products[products.length - 1];
-                document.getElementById('lastProduct').textContent = `${last.name} (${last.price.toLocaleString()} ₽)`;
-            }
-            if (reviews.length > 0) {
-                const last = reviews[reviews.length - 1];
-                document.getElementById('lastReview').textContent = `${last.author}: "${last.text.substring(0, 30)}${last.text.length > 30 ? '...' : ''}"`;
-            }
         }
 
         // ============================================================
@@ -1075,6 +1105,7 @@
             let html = `<table>
                     <thead>
                         <tr>
+                            <th>Фото</th>
                             <th>ID</th>
                             <th>Название</th>
                             <th>Категория</th>
@@ -1087,8 +1118,12 @@
                     <tbody>`;
 
             filtered.forEach(p => {
+                const imgSrc = p.imageData || '';
                 html += `
                         <tr>
+                            <td>
+                                ${imgSrc ? `<img src="${imgSrc}" class="product-thumb" alt="${p.name}">` : '<span style="color:var(--text-muted);">Нет фото</span>'}
+                            </td>
                             <td>#${p.id}</td>
                             <td><strong>${p.name}</strong></td>
                             <td><span class="status-badge active">${p.category}</span></td>
@@ -1236,6 +1271,7 @@
             let html = `<table>
                     <thead>
                         <tr>
+                            <th>Фото</th>
                             <th>Название</th>
                             <th>Категория</th>
                             <th>Цена</th>
@@ -1244,8 +1280,12 @@
                     <tbody>`;
 
             recent.forEach(p => {
+                const imgSrc = p.imageData || '';
                 html += `
                         <tr>
+                            <td>
+                                ${imgSrc ? `<img src="${imgSrc}" class="product-thumb" alt="${p.name}">` : '<span style="color:var(--text-muted);">—</span>'}
+                            </td>
                             <td>${p.name}</td>
                             <td><span class="status-badge active">${p.category}</span></td>
                             <td>${p.price.toLocaleString()} ₽</td>
@@ -1265,6 +1305,7 @@
             const modal = document.getElementById('productModal');
             const form = document.getElementById('productForm');
             form.reset();
+            clearImageUpload();
 
             if (productId) {
                 const product = products.find(p => p.id === productId);
@@ -1277,11 +1318,12 @@
                 document.getElementById('pPrice').value = product.price;
                 document.getElementById('pRating').value = product.rating;
                 document.getElementById('pReviewsCount').value = product.reviewsCount;
-                document.getElementById('pImg').value = product.img || '';
+                if (product.imageData) {
+                    setImagePreview(product.imageData);
+                }
             } else {
                 document.getElementById('productModalTitle').textContent = 'Добавить товар';
                 document.getElementById('editProductId').value = '';
-                document.getElementById('pImg').value = 'https://placehold.co/400x300/2a3a2a/6b8f6b?text=Новый+товар';
             }
 
             modal.classList.add('show');
@@ -1296,7 +1338,7 @@
             const price = parseInt(document.getElementById('pPrice').value);
             const rating = parseFloat(document.getElementById('pRating').value) || 4.5;
             const reviewsCount = parseInt(document.getElementById('pReviewsCount').value) || 0;
-            const img = document.getElementById('pImg').value.trim() || 'https://placehold.co/400x300/2a3a2a/6b8f6b?text=Новый+товар';
+            const imageData = document.getElementById('pImageData').value;
 
             if (!name || !category || isNaN(price)) {
                 showToast('Ошибка', 'Заполните все обязательные поля', 'error');
@@ -1304,14 +1346,12 @@
             }
 
             if (id) {
-                // Редактирование
                 const index = products.findIndex(p => p.id === parseInt(id));
                 if (index !== -1) {
-                    products[index] = { ...products[index], name, category, type, price, rating, reviewsCount, img };
+                    products[index] = { ...products[index], name, category, type, price, rating, reviewsCount, imageData };
                 }
                 showToast('Успех', 'Товар обновлён', 'success');
             } else {
-                // Добавление
                 const newProduct = {
                     id: nextProductId++,
                     name,
@@ -1320,7 +1360,7 @@
                     price,
                     rating,
                     reviewsCount,
-                    img
+                    imageData
                 };
                 products.push(newProduct);
                 showToast('Успех', 'Товар добавлен', 'success');
@@ -1381,7 +1421,6 @@
             } else {
                 document.getElementById('eventModalTitle').textContent = 'Добавить событие';
                 document.getElementById('editEventId').value = '';
-                // Устанавливаем дату по умолчанию — через месяц
                 const date = new Date();
                 date.setMonth(date.getMonth() + 1);
                 document.getElementById('eDate').value = date.toISOString().slice(0, 10);
@@ -1508,7 +1547,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `mobilmash_backup_${new Date().toISOString().slice(0,10)}.json`;
+            a.download = `mobilmash_backup_${new Date().toISOString().slice(0, 10)}.json`;
             a.click();
             URL.revokeObjectURL(url);
             showToast('Успех', 'Данные экспортированы', 'success');
@@ -1551,11 +1590,9 @@
         // ============================================================
 
         function syncWithMainSite() {
-            // Копируем данные в ключи, которые использует основной сайт
             localStorage.setItem('mobilmash_products', JSON.stringify(products));
             localStorage.setItem('mobilmash_reviews', JSON.stringify(reviews));
             localStorage.setItem('mobilmash_events', JSON.stringify(events));
-
             document.getElementById('syncStatus').textContent = '✅ Синхронизировано: ' + new Date().toLocaleString();
             showToast('Успех', 'Данные синхронизированы с основным сайтом', 'success');
         }
@@ -1591,7 +1628,6 @@
         }
 
         function refreshData() {
-            // Перезагружаем данные из localStorage
             products = loadData('mobilmash_products_admin', defaultProducts);
             reviews = loadData('mobilmash_reviews_admin', []);
             events = loadData('mobilmash_events_admin', defaultEvents);
@@ -1626,7 +1662,6 @@
             }
         });
 
-        // Закрытие по клику на фон
         document.querySelectorAll('.modal-overlay').forEach(m => {
             m.addEventListener('click', function(e) {
                 if (e.target === this) {
