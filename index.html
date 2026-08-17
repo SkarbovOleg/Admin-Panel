@@ -359,6 +359,15 @@
             border: 1px solid var(--border-color);
         }
 
+        .bg-preview {
+            width: 120px;
+            height: 80px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+        }
+
         .status-badge {
             padding: 2px 12px;
             border-radius: 30px;
@@ -625,6 +634,46 @@
             color: var(--text-primary);
         }
 
+        /* ===== ФОН САЙТА ===== */
+        .bg-settings {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .bg-settings .current-bg {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .bg-settings .current-bg .bg-wrapper {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 8px;
+            display: inline-block;
+            overflow: hidden;
+        }
+
+        .bg-settings .current-bg .bg-wrapper img {
+            max-height: 100px;
+            max-width: 200px;
+            display: block;
+            border-radius: 4px;
+            object-fit: cover;
+        }
+
+        .bg-settings .current-bg .bg-info {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .bg-settings .current-bg .bg-info strong {
+            color: var(--text-primary);
+        }
+
         @media (max-width: 768px) {
             .sidebar {
                 width: 60px;
@@ -663,6 +712,11 @@
             }
 
             .logo-settings .current-logo {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .bg-settings .current-bg {
                 flex-direction: column;
                 align-items: flex-start;
             }
@@ -880,6 +934,42 @@
                         </div>
                     </div>
                     <div id="logoMessage" style="font-size:14px; color:var(--text-secondary); margin-top:8px;"></div>
+                </div>
+            </div>
+
+            <!-- ===== ФОН САЙТА ===== -->
+            <div class="table-container" style="padding:24px; margin-bottom:24px;">
+                <h3 style="margin-bottom:16px;">🖼️ Фон сайта</h3>
+                <div class="bg-settings">
+                    <div class="current-bg">
+                        <div class="bg-wrapper">
+                            <img id="currentBgPreview" src="" alt="Текущий фон">
+                        </div>
+                        <div class="bg-info">
+                            <div><strong>Текущий фон</strong></div>
+                            <div id="bgStatus" style="font-size:13px; margin-top:4px;">Фон не загружен</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                        <div class="image-upload-area" id="bgUploadArea" style="max-width:400px; padding:16px;">
+                            <img id="bgPreview" class="upload-preview" src="" alt="Предпросмотр фона">
+                            <div class="upload-placeholder">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Нажмите или перетащите фоновое изображение</p>
+                                <p style="font-size:12px; color:var(--text-muted);">PNG, JPG, WEBP до 5 МБ<br>Рекомендуемый размер: 1920×1080 px</p>
+                            </div>
+                            <input type="file" id="bgFile" accept="image/*" onchange="handleBgUpload(event)">
+                        </div>
+                        <div style="display:flex; gap:8px; align-items:flex-end;">
+                            <button class="btn btn-primary" onclick="saveBg()">
+                                <i class="fas fa-save"></i> Сохранить фон
+                            </button>
+                            <button class="btn btn-danger" onclick="removeBg()">
+                                <i class="fas fa-trash"></i> Удалить
+                            </button>
+                        </div>
+                    </div>
+                    <div id="bgMessage" style="font-size:14px; color:var(--text-secondary); margin-top:8px;"></div>
                 </div>
             </div>
 
@@ -1113,6 +1203,7 @@
         let nextEventId = events.reduce((max, e) => Math.max(max, e.id), 0) + 1;
 
         let logoData = loadString('mobilmash_logo', '');
+        let bgData = loadString('mobilmash_background', '');
 
         // ============================================================
         // ========== ЛОГОТИП ==========
@@ -1184,6 +1275,80 @@
             } else {
                 preview.src = '';
                 status.textContent = '❌ Логотип не загружен';
+                status.style.color = 'var(--danger)';
+            }
+        }
+
+        // ============================================================
+        // ========== ФОН САЙТА ==========
+        // ============================================================
+
+        let newBgData = null;
+
+        function handleBgUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('Ошибка', 'Файл больше 5 МБ', 'error');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                newBgData = e.target.result;
+                document.getElementById('bgPreview').src = newBgData;
+                document.getElementById('bgUploadArea').classList.add('has-image');
+                document.getElementById('bgMessage').textContent = '🔄 Фон загружен, нажмите «Сохранить»';
+                document.getElementById('bgMessage').style.color = 'var(--warning)';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveBg() {
+            if (newBgData) {
+                bgData = newBgData;
+                saveString('mobilmash_background', bgData);
+                updateBgDisplay();
+                document.getElementById('bgMessage').textContent = '✅ Фон сохранён!';
+                document.getElementById('bgMessage').style.color = 'var(--success)';
+                showToast('Успех', 'Фон сохранён', 'success');
+                syncWithMainSite();
+            } else {
+                showToast('Ошибка', 'Сначала загрузите фон', 'error');
+            }
+        }
+
+        function removeBg() {
+            if (!confirm('Удалить фоновое изображение?')) return;
+            bgData = '';
+            newBgData = null;
+            saveString('mobilmash_background', '');
+            document.getElementById('bgUploadArea').classList.remove('has-image');
+            document.getElementById('bgPreview').src = '';
+            document.getElementById('bgFile').value = '';
+            updateBgDisplay();
+            document.getElementById('bgMessage').textContent = '🗑️ Фон удалён';
+            document.getElementById('bgMessage').style.color = 'var(--danger)';
+            showToast('Успех', 'Фон удалён', 'success');
+            syncWithMainSite();
+        }
+
+        function updateBgDisplay() {
+            const preview = document.getElementById('currentBgPreview');
+            const status = document.getElementById('bgStatus');
+            if (bgData && bgData.length > 100) {
+                preview.src = bgData;
+                status.textContent = '✅ Фон загружен';
+                status.style.color = 'var(--success)';
+                if (!newBgData) {
+                    document.getElementById('bgPreview').src = bgData;
+                    document.getElementById('bgUploadArea').classList.add('has-image');
+                }
+            } else {
+                preview.src = '';
+                status.textContent = '❌ Фон не загружен';
                 status.style.color = 'var(--danger)';
             }
         }
@@ -1689,13 +1854,16 @@
             localStorage.removeItem('mobilmash_reviews_admin');
             localStorage.removeItem('mobilmash_events_admin');
             localStorage.removeItem('mobilmash_logo');
+            localStorage.removeItem('mobilmash_background');
             products = JSON.parse(JSON.stringify(defaultProducts));
             reviews = [];
             events = JSON.parse(JSON.stringify(defaultEvents));
             logoData = '';
+            bgData = '';
             nextProductId = products.reduce((max, p) => Math.max(max, p.id), 0) + 1;
             nextEventId = events.reduce((max, e) => Math.max(max, e.id), 0) + 1;
             updateLogoDisplay();
+            updateBgDisplay();
             renderAll();
             syncWithMainSite();
             showToast('Успех', 'Все данные очищены', 'success');
@@ -1711,6 +1879,7 @@
                 reviews,
                 events,
                 logo: logoData,
+                background: bgData,
                 exportedAt: new Date().toISOString()
             };
             const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -1749,6 +1918,11 @@
                         saveString('mobilmash_logo', logoData);
                         updateLogoDisplay();
                     }
+                    if (data.background) {
+                        bgData = data.background;
+                        saveString('mobilmash_background', bgData);
+                        updateBgDisplay();
+                    }
                     renderAll();
                     syncWithMainSite();
                     showToast('Успех', 'Данные импортированы', 'success');
@@ -1769,6 +1943,7 @@
             localStorage.setItem('mobilmash_reviews', JSON.stringify(reviews));
             localStorage.setItem('mobilmash_events', JSON.stringify(events));
             localStorage.setItem('mobilmash_logo', logoData);
+            localStorage.setItem('mobilmash_background', bgData);
             document.getElementById('syncStatus').textContent = '✅ Синхронизировано: ' + new Date().toLocaleString();
             showToast('Успех', 'Данные синхронизированы с основным сайтом', 'success');
         }
@@ -1808,9 +1983,11 @@
             reviews = loadData('mobilmash_reviews_admin', []);
             events = loadData('mobilmash_events_admin', defaultEvents);
             logoData = loadString('mobilmash_logo', '');
+            bgData = loadString('mobilmash_background', '');
             nextProductId = products.reduce((max, p) => Math.max(max, p.id), 0) + 1;
             nextEventId = events.reduce((max, e) => Math.max(max, e.id), 0) + 1;
             updateLogoDisplay();
+            updateBgDisplay();
             renderAll();
             showToast('Успех', 'Данные обновлены', 'success');
         }
@@ -1853,6 +2030,7 @@
         // ============================================================
 
         updateLogoDisplay();
+        updateBgDisplay();
         renderAll();
         document.getElementById('syncStatus').textContent = '🔄 Данные синхронизируются автоматически';
         syncWithMainSite();
@@ -1860,6 +2038,7 @@
         console.log('🔐 Админ-панель МобилМаш загружена');
         console.log(`📦 Товаров: ${products.length}, ⭐ Отзывов: ${reviews.length}, 📅 Событий: ${events.length}`);
         console.log(`🖼️ Логотип: ${logoData ? 'загружен' : 'не загружен'}`);
+        console.log(`🖼️ Фон: ${bgData ? 'загружен' : 'не загружен'}`);
     </script>
 </body>
 </html>
