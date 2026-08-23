@@ -799,10 +799,6 @@
                     <div class="stat-label">Событий</div>
                     <div class="stat-value success" id="statEvents">0</div>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-label">Средний рейтинг</div>
-                    <div class="stat-value" id="statRating">0.0</div>
-                </div>
             </div>
 
             <div class="table-container">
@@ -971,7 +967,7 @@
 
     </main>
 
-    <!-- ===== МОДАЛКА ТОВАРА (БЕЗ ЦЕНЫ) ===== -->
+    <!-- ===== МОДАЛКА ТОВАРА (БЕЗ ЦЕНЫ И РЕЙТИНГА) ===== -->
     <div class="modal-overlay" id="productModal">
         <div class="modal">
             <div class="modal-header">
@@ -996,11 +992,7 @@
                     <label>Тип/Подкатегория</label>
                     <input type="text" id="pType" placeholder="Например: Дизельный">
                 </div>
-                <!-- ЦЕНА УДАЛЕНА -->
-                <div class="form-group">
-                    <label>Рейтинг</label>
-                    <input type="number" id="pRating" step="0.1" min="0" max="5" value="4.5">
-                </div>
+                <!-- ЦЕНА И РЕЙТИНГ УДАЛЕНЫ -->
                 <div class="form-group">
                     <label>Фото товара</label>
                     <div class="image-upload-area" id="imageUploadArea">
@@ -1108,22 +1100,22 @@
         }
 
         // ============================================================
-        // ========== ДАННЫЕ (БЕЗ ЦЕН) ==========
+        // ========== ДАННЫЕ (БЕЗ ЦЕН И РЕЙТИНГА) ==========
         // ============================================================
 
         const defaultProducts = [
-            { id: 1, name: "Погрузчик ММ-300", category: "товары", type: "Дизельный", imageData: "", rating: 4.8 },
-            { id: 2, name: "Штабелёр ММ-Эл", category: "товары", type: "Электрический", imageData: "", rating: 4.9 },
-            { id: 3, name: "Ричтрак ММ-500", category: "товары", type: "Складской", imageData: "", rating: 4.7 },
-            { id: 4, name: "Тележка гидравл.", category: "товары", type: "Складская", imageData: "", rating: 4.6 },
-            { id: 5, name: "Рампа складская", category: "товары", type: "Погрузка", imageData: "", rating: 4.5 },
-            { id: 6, name: "Зарядная станция", category: "товары", type: "Литиевая", imageData: "", rating: 4.8 },
-            { id: 7, name: "Техобслуживание", category: "услуги", type: "Сервис", imageData: "", rating: 4.9 },
-            { id: 8, name: "Ремонт гидравлики", category: "услуги", type: "Ремонт", imageData: "", rating: 4.7 },
-            { id: 9, name: "Обучение операторов", category: "услуги", type: "Обучение", imageData: "", rating: 4.8 },
-            { id: 10, name: "Запасные части", category: "прочие", type: "Запчасти", imageData: "", rating: 4.6 },
-            { id: 11, name: "Масло гидравлическое", category: "прочие", type: "Расходники", imageData: "", rating: 4.7 },
-            { id: 12, name: "Чехол для сиденья", category: "прочие", type: "Аксессуары", imageData: "", rating: 4.4 }
+            { id: 1, name: "Погрузчик ММ-300", category: "товары", type: "Дизельный", imageData: "" },
+            { id: 2, name: "Штабелёр ММ-Эл", category: "товары", type: "Электрический", imageData: "" },
+            { id: 3, name: "Ричтрак ММ-500", category: "товары", type: "Складской", imageData: "" },
+            { id: 4, name: "Тележка гидравл.", category: "товары", type: "Складская", imageData: "" },
+            { id: 5, name: "Рампа складская", category: "товары", type: "Погрузка", imageData: "" },
+            { id: 6, name: "Зарядная станция", category: "товары", type: "Литиевая", imageData: "" },
+            { id: 7, name: "Техобслуживание", category: "услуги", type: "Сервис", imageData: "" },
+            { id: 8, name: "Ремонт гидравлики", category: "услуги", type: "Ремонт", imageData: "" },
+            { id: 9, name: "Обучение операторов", category: "услуги", type: "Обучение", imageData: "" },
+            { id: 10, name: "Запасные части", category: "прочие", type: "Запчасти", imageData: "" },
+            { id: 11, name: "Масло гидравлическое", category: "прочие", type: "Расходники", imageData: "" },
+            { id: 12, name: "Чехол для сиденья", category: "прочие", type: "Аксессуары", imageData: "" }
         ];
 
         const defaultEvents = [
@@ -1350,12 +1342,6 @@
         function renderStats() {
             document.getElementById('statProducts').textContent = products.length;
             document.getElementById('statEvents').textContent = events.length;
-
-            const avgRating = products.length > 0 ?
-                (products.reduce((s, p) => s + p.rating, 0) / products.length).toFixed(1) :
-                '0.0';
-            document.getElementById('statRating').textContent = avgRating;
-
             document.getElementById('productsCount').textContent = products.length;
             document.getElementById('eventsCount').textContent = events.length;
         }
@@ -1387,7 +1373,6 @@
                             <th>Название</th>
                             <th>Категория</th>
                             <th>Тип</th>
-                            <th>Рейтинг</th>
                             <th>Действия</th>
                         </tr>
                     </thead>
@@ -1404,7 +1389,6 @@
                             <td><strong>${p.name}</strong></td>
                             <td><span class="status-badge active">${p.category}</span></td>
                             <td>${p.type || '-'}</td>
-                            <td>${p.rating} ⭐</td>
                             <td>
                                 <div class="actions">
                                     <button class="edit-btn" onclick="editProduct(${p.id})" title="Редактировать"><i class="fas fa-edit"></i></button>
@@ -1520,7 +1504,7 @@
         }
 
         // ============================================================
-        // ========== CRUD ТОВАРЫ (БЕЗ ЦЕНЫ) ==========
+        // ========== CRUD ТОВАРЫ (БЕЗ ЦЕНЫ И РЕЙТИНГА) ==========
         // ============================================================
 
         function openProductModal(productId = null) {
@@ -1537,7 +1521,6 @@
                 document.getElementById('pName').value = product.name;
                 document.getElementById('pCategory').value = product.category;
                 document.getElementById('pType').value = product.type || '';
-                document.getElementById('pRating').value = product.rating;
                 if (product.imageData) {
                     setImagePreview(product.imageData);
                 }
@@ -1555,7 +1538,6 @@
             const name = document.getElementById('pName').value.trim();
             const category = document.getElementById('pCategory').value;
             const type = document.getElementById('pType').value.trim();
-            const rating = parseFloat(document.getElementById('pRating').value) || 4.5;
             const imageData = document.getElementById('pImageData').value;
 
             if (!name || !category) {
@@ -1566,7 +1548,7 @@
             if (id) {
                 const index = products.findIndex(p => p.id === parseInt(id));
                 if (index !== -1) {
-                    products[index] = { ...products[index], name, category, type, rating, imageData };
+                    products[index] = { ...products[index], name, category, type, imageData };
                 }
                 showToast('Успех', 'Товар обновлён', 'success');
             } else {
@@ -1575,7 +1557,6 @@
                     name,
                     category,
                     type,
-                    rating,
                     imageData
                 };
                 products.push(newProduct);
