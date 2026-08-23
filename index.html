@@ -634,7 +634,6 @@
             color: var(--text-primary);
         }
 
-        /* ===== ФОН САЙТА ===== */
         .bg-settings {
             display: flex;
             flex-direction: column;
@@ -763,11 +762,6 @@
             <span>Товары</span>
             <span class="badge" id="productsCount">0</span>
         </div>
-        <div class="nav-item" data-page="reviews">
-            <i class="fas fa-star"></i>
-            <span>Отзывы</span>
-            <span class="badge" id="reviewsCount">0</span>
-        </div>
         <div class="nav-item" data-page="events">
             <i class="fas fa-calendar"></i>
             <span>События</span>
@@ -800,10 +794,6 @@
                 <div class="stat-card">
                     <div class="stat-label">Товаров в каталоге</div>
                     <div class="stat-value accent" id="statProducts">0</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-label">Отзывов</div>
-                    <div class="stat-value warning" id="statReviews">0</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-label">Событий</div>
@@ -845,28 +835,6 @@
                     </div>
                 </div>
                 <div id="productsTable"></div>
-            </div>
-        </div>
-
-        <!-- ===== ОТЗЫВЫ ===== -->
-        <div class="page" id="page-reviews">
-            <div class="page-header">
-                <h1>⭐ Отзывы</h1>
-                <div class="header-actions">
-                    <button class="btn btn-outline btn-sm" onclick="resetReviews()">
-                        <i class="fas fa-undo"></i> Сбросить
-                    </button>
-                </div>
-            </div>
-
-            <div class="table-container">
-                <div class="table-header">
-                    <h3>Все отзывы</h3>
-                    <div class="search-box">
-                        <input type="text" id="reviewSearch" placeholder="Поиск..." oninput="renderReviews()">
-                    </div>
-                </div>
-                <div id="reviewsTable"></div>
             </div>
         </div>
 
@@ -1003,7 +971,7 @@
 
     </main>
 
-    <!-- ===== МОДАЛКА ТОВАРА ===== -->
+    <!-- ===== МОДАЛКА ТОВАРА (БЕЗ ЦЕНЫ) ===== -->
     <div class="modal-overlay" id="productModal">
         <div class="modal">
             <div class="modal-header">
@@ -1028,17 +996,10 @@
                     <label>Тип/Подкатегория</label>
                     <input type="text" id="pType" placeholder="Например: Дизельный">
                 </div>
-                <div class="form-group">
-                    <label>Цена (₽) <span class="required">*</span></label>
-                    <input type="number" id="pPrice" required min="0">
-                </div>
+                <!-- ЦЕНА УДАЛЕНА -->
                 <div class="form-group">
                     <label>Рейтинг</label>
                     <input type="number" id="pRating" step="0.1" min="0" max="5" value="4.5">
-                </div>
-                <div class="form-group">
-                    <label>Количество отзывов</label>
-                    <input type="number" id="pReviewsCount" min="0" value="0">
                 </div>
                 <div class="form-group">
                     <label>Фото товара</label>
@@ -1147,34 +1108,22 @@
         }
 
         // ============================================================
-        // ========== ДАННЫЕ ==========
+        // ========== ДАННЫЕ (БЕЗ ЦЕН) ==========
         // ============================================================
 
         const defaultProducts = [
-            { id: 1, name: "Погрузчик ММ-300", category: "товары", type: "Дизельный", price: 1250000,
-                imageData: "", rating: 4.8, reviewsCount: 12 },
-            { id: 2, name: "Штабелёр ММ-Эл", category: "товары", type: "Электрический", price: 890000,
-                imageData: "", rating: 4.9, reviewsCount: 8 },
-            { id: 3, name: "Ричтрак ММ-500", category: "товары", type: "Складской", price: 2100000,
-                imageData: "", rating: 4.7, reviewsCount: 15 },
-            { id: 4, name: "Тележка гидравл.", category: "товары", type: "Складская", price: 85000,
-                imageData: "", rating: 4.6, reviewsCount: 9 },
-            { id: 5, name: "Рампа складская", category: "товары", type: "Погрузка", price: 210000,
-                imageData: "", rating: 4.5, reviewsCount: 6 },
-            { id: 6, name: "Зарядная станция", category: "товары", type: "Литиевая", price: 320000,
-                imageData: "", rating: 4.8, reviewsCount: 11 },
-            { id: 7, name: "Техобслуживание", category: "услуги", type: "Сервис", price: 15000,
-                imageData: "", rating: 4.9, reviewsCount: 24 },
-            { id: 8, name: "Ремонт гидравлики", category: "услуги", type: "Ремонт", price: 25000,
-                imageData: "", rating: 4.7, reviewsCount: 18 },
-            { id: 9, name: "Обучение операторов", category: "услуги", type: "Обучение", price: 45000,
-                imageData: "", rating: 4.8, reviewsCount: 14 },
-            { id: 10, name: "Запасные части", category: "прочие", type: "Запчасти", price: 3000,
-                imageData: "", rating: 4.6, reviewsCount: 32 },
-            { id: 11, name: "Масло гидравлическое", category: "прочие", type: "Расходники", price: 8500,
-                imageData: "", rating: 4.7, reviewsCount: 21 },
-            { id: 12, name: "Чехол для сиденья", category: "прочие", type: "Аксессуары", price: 4100,
-                imageData: "", rating: 4.4, reviewsCount: 9 }
+            { id: 1, name: "Погрузчик ММ-300", category: "товары", type: "Дизельный", imageData: "", rating: 4.8 },
+            { id: 2, name: "Штабелёр ММ-Эл", category: "товары", type: "Электрический", imageData: "", rating: 4.9 },
+            { id: 3, name: "Ричтрак ММ-500", category: "товары", type: "Складской", imageData: "", rating: 4.7 },
+            { id: 4, name: "Тележка гидравл.", category: "товары", type: "Складская", imageData: "", rating: 4.6 },
+            { id: 5, name: "Рампа складская", category: "товары", type: "Погрузка", imageData: "", rating: 4.5 },
+            { id: 6, name: "Зарядная станция", category: "товары", type: "Литиевая", imageData: "", rating: 4.8 },
+            { id: 7, name: "Техобслуживание", category: "услуги", type: "Сервис", imageData: "", rating: 4.9 },
+            { id: 8, name: "Ремонт гидравлики", category: "услуги", type: "Ремонт", imageData: "", rating: 4.7 },
+            { id: 9, name: "Обучение операторов", category: "услуги", type: "Обучение", imageData: "", rating: 4.8 },
+            { id: 10, name: "Запасные части", category: "прочие", type: "Запчасти", imageData: "", rating: 4.6 },
+            { id: 11, name: "Масло гидравлическое", category: "прочие", type: "Расходники", imageData: "", rating: 4.7 },
+            { id: 12, name: "Чехол для сиденья", category: "прочие", type: "Аксессуары", imageData: "", rating: 4.4 }
         ];
 
         const defaultEvents = [
@@ -1197,7 +1146,6 @@
         // ============================================================
 
         let products = loadData('mobilmash_products_admin', defaultProducts);
-        let reviews = loadData('mobilmash_reviews_admin', []);
         let events = loadData('mobilmash_events_admin', defaultEvents);
         let nextProductId = products.reduce((max, p) => Math.max(max, p.id), 0) + 1;
         let nextEventId = events.reduce((max, e) => Math.max(max, e.id), 0) + 1;
@@ -1401,16 +1349,14 @@
 
         function renderStats() {
             document.getElementById('statProducts').textContent = products.length;
-            document.getElementById('statReviews').textContent = reviews.length;
             document.getElementById('statEvents').textContent = events.length;
 
-            const avgRating = reviews.length > 0 ?
-                (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1) :
+            const avgRating = products.length > 0 ?
+                (products.reduce((s, p) => s + p.rating, 0) / products.length).toFixed(1) :
                 '0.0';
             document.getElementById('statRating').textContent = avgRating;
 
             document.getElementById('productsCount').textContent = products.length;
-            document.getElementById('reviewsCount').textContent = reviews.length;
             document.getElementById('eventsCount').textContent = events.length;
         }
 
@@ -1441,7 +1387,6 @@
                             <th>Название</th>
                             <th>Категория</th>
                             <th>Тип</th>
-                            <th>Цена</th>
                             <th>Рейтинг</th>
                             <th>Действия</th>
                         </tr>
@@ -1459,63 +1404,11 @@
                             <td><strong>${p.name}</strong></td>
                             <td><span class="status-badge active">${p.category}</span></td>
                             <td>${p.type || '-'}</td>
-                            <td>${p.price.toLocaleString()} ₽</td>
-                            <td>${p.rating} ⭐ (${p.reviewsCount})</td>
+                            <td>${p.rating} ⭐</td>
                             <td>
                                 <div class="actions">
                                     <button class="edit-btn" onclick="editProduct(${p.id})" title="Редактировать"><i class="fas fa-edit"></i></button>
                                     <button class="delete-btn" onclick="deleteProduct(${p.id})" title="Удалить"><i class="fas fa-trash"></i></button>
-                                </div>
-                            </td>
-                        </tr>
-                    `;
-            });
-
-            html += `</tbody></table>`;
-            container.innerHTML = html;
-        }
-
-        function renderReviewsTable(search = '') {
-            const container = document.getElementById('reviewsTable');
-            let filtered = reviews;
-            if (search) {
-                const q = search.toLowerCase();
-                filtered = reviews.filter(r => r.author.toLowerCase().includes(q) || r.text.toLowerCase().includes(q));
-            }
-
-            if (filtered.length === 0) {
-                container.innerHTML = `
-                        <div class="empty-state">
-                            <i class="fas fa-star"></i>
-                            <h4>Отзывов не найдено</h4>
-                            <p>Отзывы появятся, когда клиенты их оставят</p>
-                        </div>
-                    `;
-                return;
-            }
-
-            let html = `<table>
-                    <thead>
-                        <tr>
-                            <th>Автор</th>
-                            <th>Рейтинг</th>
-                            <th>Отзыв</th>
-                            <th>Дата</th>
-                            <th>Действия</th>
-                        </tr>
-                    </thead>
-                    <tbody>`;
-
-            filtered.forEach(r => {
-                html += `
-                        <tr>
-                            <td><strong>${r.author}</strong></td>
-                            <td>${'⭐'.repeat(Math.round(r.rating))}</td>
-                            <td>${r.text.length > 50 ? r.text.substring(0, 50) + '...' : r.text}</td>
-                            <td>${r.date || '—'}</td>
-                            <td>
-                                <div class="actions">
-                                    <button class="delete-btn" onclick="deleteReview(${r.id})" title="Удалить"><i class="fas fa-trash"></i></button>
                                 </div>
                             </td>
                         </tr>
@@ -1605,7 +1498,6 @@
                             <th>Фото</th>
                             <th>Название</th>
                             <th>Категория</th>
-                            <th>Цена</th>
                         </tr>
                     </thead>
                     <tbody>`;
@@ -1619,7 +1511,6 @@
                             </td>
                             <td>${p.name}</td>
                             <td><span class="status-badge active">${p.category}</span></td>
-                            <td>${p.price.toLocaleString()} ₽</td>
                         </tr>
                     `;
             });
@@ -1629,7 +1520,7 @@
         }
 
         // ============================================================
-        // ========== CRUD ТОВАРЫ ==========
+        // ========== CRUD ТОВАРЫ (БЕЗ ЦЕНЫ) ==========
         // ============================================================
 
         function openProductModal(productId = null) {
@@ -1646,9 +1537,7 @@
                 document.getElementById('pName').value = product.name;
                 document.getElementById('pCategory').value = product.category;
                 document.getElementById('pType').value = product.type || '';
-                document.getElementById('pPrice').value = product.price;
                 document.getElementById('pRating').value = product.rating;
-                document.getElementById('pReviewsCount').value = product.reviewsCount;
                 if (product.imageData) {
                     setImagePreview(product.imageData);
                 }
@@ -1666,12 +1555,10 @@
             const name = document.getElementById('pName').value.trim();
             const category = document.getElementById('pCategory').value;
             const type = document.getElementById('pType').value.trim();
-            const price = parseInt(document.getElementById('pPrice').value);
             const rating = parseFloat(document.getElementById('pRating').value) || 4.5;
-            const reviewsCount = parseInt(document.getElementById('pReviewsCount').value) || 0;
             const imageData = document.getElementById('pImageData').value;
 
-            if (!name || !category || isNaN(price)) {
+            if (!name || !category) {
                 showToast('Ошибка', 'Заполните все обязательные поля', 'error');
                 return;
             }
@@ -1679,7 +1566,7 @@
             if (id) {
                 const index = products.findIndex(p => p.id === parseInt(id));
                 if (index !== -1) {
-                    products[index] = { ...products[index], name, category, type, price, rating, reviewsCount, imageData };
+                    products[index] = { ...products[index], name, category, type, rating, imageData };
                 }
                 showToast('Успех', 'Товар обновлён', 'success');
             } else {
@@ -1688,9 +1575,7 @@
                     name,
                     category,
                     type,
-                    price,
                     rating,
-                    reviewsCount,
                     imageData
                 };
                 products.push(newProduct);
@@ -1714,19 +1599,6 @@
             syncWithMainSite();
             renderAll();
             showToast('Успех', 'Товар удалён', 'success');
-        }
-
-        // ============================================================
-        // ========== CRUD ОТЗЫВЫ ==========
-        // ============================================================
-
-        function deleteReview(id) {
-            if (!confirm('Удалить этот отзыв?')) return;
-            reviews = reviews.filter(r => r.id !== id);
-            saveData('mobilmash_reviews_admin', reviews);
-            syncWithMainSite();
-            renderAll();
-            showToast('Успех', 'Отзыв удалён', 'success');
         }
 
         // ============================================================
@@ -1828,15 +1700,6 @@
             showToast('Успех', 'Товары сброшены', 'success');
         }
 
-        function resetReviews() {
-            if (!confirm('Удалить все отзывы?')) return;
-            reviews = [];
-            saveData('mobilmash_reviews_admin', reviews);
-            syncWithMainSite();
-            renderAll();
-            showToast('Успех', 'Отзывы удалены', 'success');
-        }
-
         function resetEvents() {
             if (!confirm('Сбросить все события к стандартному набору?')) return;
             events = JSON.parse(JSON.stringify(defaultEvents));
@@ -1851,12 +1714,10 @@
             if (!confirm('Удалить ВСЕ данные? Это действие необратимо!')) return;
             if (!confirm('Точно удалить всё?')) return;
             localStorage.removeItem('mobilmash_products_admin');
-            localStorage.removeItem('mobilmash_reviews_admin');
             localStorage.removeItem('mobilmash_events_admin');
             localStorage.removeItem('mobilmash_logo');
             localStorage.removeItem('mobilmash_background');
             products = JSON.parse(JSON.stringify(defaultProducts));
-            reviews = [];
             events = JSON.parse(JSON.stringify(defaultEvents));
             logoData = '';
             bgData = '';
@@ -1876,7 +1737,6 @@
         function exportData() {
             const data = {
                 products,
-                reviews,
                 events,
                 logo: logoData,
                 background: bgData,
@@ -1903,10 +1763,6 @@
                         products = data.products;
                         nextProductId = products.reduce((max, p) => Math.max(max, p.id), 0) + 1;
                         saveData('mobilmash_products_admin', products);
-                    }
-                    if (data.reviews) {
-                        reviews = data.reviews;
-                        saveData('mobilmash_reviews_admin', reviews);
                     }
                     if (data.events) {
                         events = data.events;
@@ -1940,7 +1796,6 @@
 
         function syncWithMainSite() {
             localStorage.setItem('mobilmash_products', JSON.stringify(products));
-            localStorage.setItem('mobilmash_reviews', JSON.stringify(reviews));
             localStorage.setItem('mobilmash_events', JSON.stringify(events));
             localStorage.setItem('mobilmash_logo', logoData);
             localStorage.setItem('mobilmash_background', bgData);
@@ -1973,14 +1828,12 @@
         function renderAll() {
             renderStats();
             renderProductsTable(document.getElementById('productSearch')?.value || '');
-            renderReviewsTable(document.getElementById('reviewSearch')?.value || '');
             renderEventsTable(document.getElementById('eventSearch')?.value || '');
             renderRecentProducts();
         }
 
         function refreshData() {
             products = loadData('mobilmash_products_admin', defaultProducts);
-            reviews = loadData('mobilmash_reviews_admin', []);
             events = loadData('mobilmash_events_admin', defaultEvents);
             logoData = loadString('mobilmash_logo', '');
             bgData = loadString('mobilmash_background', '');
@@ -2036,7 +1889,7 @@
         syncWithMainSite();
 
         console.log('🔐 Админ-панель МобилМаш загружена');
-        console.log(`📦 Товаров: ${products.length}, ⭐ Отзывов: ${reviews.length}, 📅 Событий: ${events.length}`);
+        console.log(`📦 Товаров: ${products.length}, 📅 Событий: ${events.length}`);
         console.log(`🖼️ Логотип: ${logoData ? 'загружен' : 'не загружен'}`);
         console.log(`🖼️ Фон: ${bgData ? 'загружен' : 'не загружен'}`);
     </script>
